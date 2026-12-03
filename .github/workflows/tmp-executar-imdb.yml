@@ -1,0 +1,25 @@
+name: tmp-executar-imdb
+on:
+  push:
+    branches: [tmp-executar-imdb]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install transformers pandas scikit-learn matplotlib jupyter nbconvert ipykernel
+      - working-directory: imdb_sentimento
+        run: jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 imdb_pipeline_sentimento.ipynb
+      - run: |
+          git config user.name runner && git config user.email runner@localhost
+          git add imdb_sentimento/imdb_pipeline_sentimento.ipynb
+          git commit -m "executado"
+          git push origin HEAD:tmp-executar-imdb-resultado
